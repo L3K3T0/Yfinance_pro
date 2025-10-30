@@ -1,0 +1,39 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+from datetime import datetime
+import yfinance as yf
+import numpy as np
+import sys
+
+def get_stock_returnsTrue100d(name,start,end):
+    stockData =yf.Ticker(name).history(start= start, end= end).Close
+    #print(type(yf.Ticker(name).history(period = 'max').Close))
+    print(stockData)
+    stockData = stockData.to_numpy()
+    stockData = pd.Series(stockData)
+    
+    # Calculate percentage change for the next 100 days
+    returns = 0.0
+    i = 0
+    #the data is missing for some days which is why we pick the number of 67
+    returns = (stockData[len(stockData) -1]- stockData[i])/stockData[i]
+    print(returns)
+    return returns
+
+intialPort = 10000
+
+StockList = ['jpm','mbwm','bcs']
+TrueReturnDep = [0.0,0.0,0.0]
+# returns the actual investment over 100 days during the depression
+for i in range(0,len(StockList)):
+    name = StockList[i]
+    periodReturn = get_stock_returnsTrue100d(name,'2008-08-09',end = '2008-11-17')
+    TrueReturnDep[i] =  intialPort * periodReturn
+TrueReturn18 = [0.0,0.0,0.0]
+for i in range(0,len(StockList)):
+    name = StockList[i]
+    periodReturn = get_stock_returnsTrue100d(name,'2018-09-21',end = '2018-12-30')
+    TrueReturn18[i] =  intialPort * periodReturn
+
+print("These are the actual returns expected from someone holding this position from August 9th 2008" + str(TrueReturnDep))
+print("These are the actual returns expected from someone holding this position from September 21st 2018 " + str(TrueReturn18))
